@@ -28,6 +28,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm run build
 npm start
 ```
+
+## Deploy to GitHub Pages
+
+The site is deployed automatically to **https://crxx-cyber.github.io/MEMO/** when you push to `main`.
+
+1. In GitHub → **Settings → Pages**, set **Source** to **GitHub Actions** (not "Deploy from branch").
+2. Push to `main` — the workflow builds the Next.js app and publishes it.
+
+To test a GitHub Pages build locally:
+
+```bash
+set GITHUB_PAGES=true && npm run build
+```
 =======
 # Mnemo — Knowledge Vault
 
