@@ -10,6 +10,7 @@ interface NoteEditorProps {
   onUpdate: (id: string, patch: Partial<Note>) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
+  onOpenMenu?: () => void;
   onAddLink: (noteId: string, url: string, label: string) => void;
   onRemoveLink: (noteId: string, linkId: string) => void;
   onAddImage: (noteId: string, dataUrl: string) => void;
@@ -23,6 +24,7 @@ export function NoteEditor({
   onUpdate,
   onDelete,
   onClose,
+  onOpenMenu,
   onAddLink,
   onRemoveLink,
   onAddImage,
@@ -58,25 +60,39 @@ export function NoteEditor({
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <button type="button" onClick={onClose} className="btn-ghost text-sm">
-          ← Back
-        </button>
+      <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center gap-2">
+          {onOpenMenu && (
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label="Open subjects menu"
+              className="btn-icon lg:hidden"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
+          <button type="button" onClick={onClose} className="btn-ghost text-sm">
+            ← Back
+          </button>
+        </div>
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => onDelete(note.id)}
-            className="btn-ghost text-sm text-red-400 hover:text-red-300"
+            className="btn-ghost px-2 text-sm text-red-400 hover:text-red-300 sm:px-4"
           >
             Delete
           </button>
-          <button type="button" onClick={onClose} className="btn-primary text-sm">
+          <button type="button" onClick={onClose} className="btn-primary px-3 text-sm sm:px-4">
             Saved
           </button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-6 py-6">
+      <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
         <div className="mx-auto max-w-3xl space-y-6">
           <select
             value={note.categoryId}
@@ -94,7 +110,7 @@ export function NoteEditor({
             value={note.title}
             onChange={(e) => onUpdate(note.id, { title: e.target.value })}
             placeholder="Note title..."
-            className="w-full border-none bg-transparent text-3xl font-semibold text-foreground placeholder:text-muted/50 focus:outline-none"
+            className="w-full border-none bg-transparent text-2xl font-semibold text-foreground placeholder:text-muted/50 focus:outline-none sm:text-3xl"
           />
 
           {category && (

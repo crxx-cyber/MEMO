@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { FlashcardStudy } from "@/components/FlashcardStudy";
 import { NoteCard } from "@/components/NoteCard";
 import { NoteEditor } from "@/components/NoteEditor";
@@ -15,6 +15,20 @@ export default function Home() {
   const [view, setView] = useState<View>("notes");
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [sidebarOpen]);
 
   const noteCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -65,6 +79,8 @@ export default function Home() {
         categories={store.categories}
         activeCategoryId={activeCategoryId}
         noteCounts={noteCounts}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
         onSelectCategory={setActiveCategoryId}
         onAddCategory={store.addCategory}
         onUpdateCategory={store.updateCategory}
@@ -83,6 +99,7 @@ export default function Home() {
               setOpenNoteId(null);
             }}
             onClose={() => setOpenNoteId(null)}
+            onOpenMenu={() => setSidebarOpen(true)}
             onAddLink={store.addLink}
             onRemoveLink={store.removeLink}
             onAddImage={store.addImage}
@@ -90,47 +107,60 @@ export default function Home() {
           />
         ) : (
           <>
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
-              <div className="flex items-center gap-1 rounded-xl bg-elevated p-1">
-                <button
-                  type="button"
-                  onClick={() => setView("notes")}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                    view === "notes" ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Notes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView("flashcards")}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                    view === "flashcards"
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Flashcards
-                </button>
-              </div>
-
-              {view === "notes" && (
-                <div className="flex flex-1 items-center justify-end gap-3 sm:max-w-md">
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search notes..."
-                    className="input-base flex-1 text-sm"
-                  />
-                  <button type="button" onClick={handleNewNote} className="btn-primary shrink-0">
-                    + New note
+            <header className="border-b border-border px-4 py-3 sm:px-6 sm:py-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(true)}
+                    aria-label="Open subjects menu"
+                    className="btn-icon lg:hidden"
+                  >
+                    <MenuIcon />
                   </button>
+
+                  <div className="flex items-center gap-1 rounded-xl bg-elevated p-1">
+                    <button
+                      type="button"
+                      onClick={() => setView("notes")}
+                      className={`rounded-lg px-3 py-2 text-sm font-medium transition sm:px-4 ${
+                        view === "notes" ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      Notes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setView("flashcards")}
+                      className={`rounded-lg px-3 py-2 text-sm font-medium transition sm:px-4 ${
+                        view === "flashcards"
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      Flashcards
+                    </button>
+                  </div>
                 </div>
-              )}
+
+                {view === "notes" && (
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                    <input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search notes..."
+                      className="input-base w-full text-sm sm:max-w-xs lg:max-w-md"
+                    />
+                    <button type="button" onClick={handleNewNote} className="btn-primary w-full shrink-0 sm:w-auto">
+                      + New note
+                    </button>
+                  </div>
+                )}
+              </div>
             </header>
 
             {view === "notes" ? (
-              <div className="flex-1 overflow-y-auto px-6 py-6">
+              <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
                 {filteredNotes.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center text-center">
                     <div className="mb-4 rounded-2xl border border-border bg-card p-6 text-4xl">📝</div>
@@ -167,5 +197,13 @@ export default function Home() {
         )}
       </main>
     </div>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+    </svg>
   );
 }

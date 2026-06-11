@@ -9,6 +9,8 @@ interface SidebarProps {
   categories: Category[];
   activeCategoryId: string | null;
   noteCounts: Record<string, number>;
+  isOpen: boolean;
+  onClose: () => void;
   onSelectCategory: (id: string | null) => void;
   onAddCategory: (name: string, color: string) => void;
   onUpdateCategory: (id: string, name: string, color?: string) => void;
@@ -19,6 +21,8 @@ export function Sidebar({
   categories,
   activeCategoryId,
   noteCounts,
+  isOpen,
+  onClose,
   onSelectCategory,
   onAddCategory,
   onUpdateCategory,
@@ -51,15 +55,44 @@ export function Sidebar({
     setEditingId(null);
   }
 
+  function selectCategory(id: string | null) {
+    onSelectCategory(id);
+    onClose();
+  }
+
   return (
-    <aside className="flex h-full w-72 shrink-0 flex-col border-r border-border bg-surface">
-      <div className="border-b border-border px-5 py-6">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">🌘</span>
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-foreground">Memo</h1>
-            <p className="text-xs text-muted">Your study vault</p>
+    <>
+      {isOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] shrink-0 flex-col border-r border-border bg-surface transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-72 lg:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
+      <div className="border-b border-border px-5 py-5 lg:py-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">🌘</span>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-foreground">Memo</h1>
+              <p className="text-xs text-muted">Your study vault</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close subjects panel"
+            className="rounded-lg p-2 text-muted transition hover:bg-elevated hover:text-foreground lg:hidden"
+          >
+            ✕
+          </button>
         </div>
       </div>
 
@@ -70,7 +103,7 @@ export function Sidebar({
 
         <button
           type="button"
-          onClick={() => onSelectCategory(null)}
+          onClick={() => selectCategory(null)}
           className={`mb-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition ${
             activeCategoryId === null
               ? "bg-accent/15 text-accent ring-1 ring-accent/30"
@@ -124,7 +157,7 @@ export function Sidebar({
                 >
                   <button
                     type="button"
-                    onClick={() => onSelectCategory(cat.id)}
+                    onClick={() => selectCategory(cat.id)}
                     className="flex flex-1 items-center gap-2.5 px-3 py-2.5 text-left text-sm"
                   >
                     <span
@@ -134,7 +167,7 @@ export function Sidebar({
                     <span className="flex-1 truncate text-foreground/90">{cat.name}</span>
                     <span className="text-xs text-muted">{noteCounts[cat.id] ?? 0}</span>
                   </button>
-                  <div className="flex opacity-0 transition group-hover:opacity-100">
+                  <div className="flex opacity-100 transition lg:opacity-0 lg:group-hover:opacity-100">
                     <button
                       type="button"
                       onClick={() => startEdit(cat)}
@@ -202,5 +235,6 @@ export function Sidebar({
         )}
       </div>
     </aside>
+    </>
   );
 }
